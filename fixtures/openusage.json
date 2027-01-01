@@ -1,0 +1,119 @@
+{
+ "schema": "openusage.limits.v2",
+ "providers": {
+  "codex@bbbb": {
+   "displayName": "someone@example.com",
+   "plan": "Team",
+   "stale": false,
+   "resources": {
+    "session": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 0,
+     "limit": 100,
+     "remaining": 100,
+     "resetsAt": "2026-12-31T13:12:38.145Z"
+    },
+    "weekly": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 18,
+     "limit": 100,
+     "remaining": 82,
+     "resetsAt": "2027-01-06T03:21:02.145Z"
+    }
+   }
+  },
+  "claude": {
+   "displayName": "someone@example.com",
+   "plan": "Max",
+   "stale": false,
+   "resources": {
+    "session": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 5,
+     "limit": 100,
+     "remaining": 95,
+     "resetsAt": "2026-12-31T13:01:50.145Z"
+    },
+    "weekly": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 42,
+     "limit": 100,
+     "remaining": 58,
+     "resetsAt": "2027-01-02T05:21:02.145Z"
+    },
+    "fable": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 1,
+     "limit": 100,
+     "remaining": 99,
+     "resetsAt": "2027-01-02T05:21:02.145Z"
+    }
+   }
+  },
+  "codex@aaaa": {
+   "displayName": "someone@example.com",
+   "plan": "Plus",
+   "stale": false,
+   "resources": {
+    "session": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 0,
+     "limit": 100,
+     "remaining": 100,
+     "resetsAt": "2026-12-31T13:48:38.145Z"
+    },
+    "weekly": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 32,
+     "limit": 100,
+     "remaining": 68,
+     "resetsAt": "2027-01-06T03:21:02.145Z"
+    }
+   }
+  },
+  "antigravity": {
+   "displayName": "someone@example.com",
+   "plan": "",
+   "stale": false,
+   "resources": {
+    "geminiSession": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 2,
+     "limit": 100,
+     "remaining": 98,
+     "resetsAt": "2026-12-31T08:51:32.145Z"
+    },
+    "geminiWeekly": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 68,
+     "limit": 100,
+     "remaining": 32,
+     "resetsAt": "2026-12-31T08:51:32.145Z"
+    },
+    "nonGeminiSession": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 0,
+     "limit": 100,
+     "remaining": 100
+    },
+    "nonGeminiWeekly": {
+     "kind": "consumption",
+     "unit": "percent",
+     "used": 0,
+     "limit": 100,
+     "remaining": 100
+    }
+   }
+  }
+ }
+}

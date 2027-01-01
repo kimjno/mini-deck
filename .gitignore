@@ -1,0 +1,8 @@
+# Personal settings and keys live in ~/.config/mini-deck, never here.
+config.json
+*.key
+*.pem
+.env*
+*.log
+.DS_Store
+node_modules/

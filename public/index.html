@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171721">
+<title>미니덱</title>
+<style>
+@font-face{font-family:NSR;src:url(/fonts/NanumSquareRoundR.woff2) format('woff2');font-weight:400}
+@font-face{font-family:NSR;src:url(/fonts/NanumSquareRoundB.woff2) format('woff2');font-weight:600}
+@font-face{font-family:NSR;src:url(/fonts/NanumSquareRoundEB.woff2) format('woff2');font-weight:700}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#171721}
+body{color:#ededf3;font:400 13px/18px NSR,sans-serif;height:100dvh;padding:12px;display:flex;flex-direction:column;gap:9px;overflow:hidden;-webkit-user-select:none;user-select:none}
+svg{flex:none;display:block}
+b{font-weight:700}
+.mut{color:#a9a9b6}
+.card{background:#1e1e2a;border:1px solid #272735;border-radius:16px}
+.hero{position:relative;height:132px;border-radius:18px;overflow:hidden;flex:none;color:#fff}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+/* Night is the default; the server says which scene it is. */
+.hero{--s1:#070b22;--s2:#141d4c;--s3:#2b3778;--sun:#ffe6ba;--hill:#172050;--land:#10173c;--glow:#8d9bd0;--tree:#050817;--card:#0c1230;--edge:#3f4c86}
+.hero.dawn{--s1:#2f4f96;--s2:#a878ac;--s3:#ffb896;--sun:#ffe3b8;--hill:#4d5590;--land:#3d4680;--glow:#ffd0b0;--tree:#171c40;--card:#232a5c;--edge:#7a80ba}
+.hero.day{--s1:#1559a8;--s2:#2f86d3;--s3:#8fcdf2;--sun:#ffe27a;--hill:#2a7d6b;--land:#1c6156;--glow:#a8e0d0;--tree:#0c3530;--card:#123f66;--edge:#6fb0dd}
+.hero.dusk{--s1:#2a1650;--s2:#8b3a72;--s3:#f58a52;--sun:#ffd9a0;--hill:#5c2a5e;--land:#6a3158;--glow:#ffc08a;--tree:#230f2b;--card:#341a45;--edge:#8d5a86}
+.sun,.clouds,.stars{display:none}
+.dawn .sun,.day .sun,.dusk .sun,.day .clouds,.hero:not(.dawn,.day,.dusk) .stars{display:inline}
+.day .sun{transform:translateY(-48px)}
+.clock{position:absolute;left:20px;top:10px}
+#time{font-weight:700;font-size:72px;line-height:78px;letter-spacing:-1px}
+#date{font-weight:600;font-size:18px;line-height:24px}
+#lost{display:inline-block;margin-left:8px;padding:0 8px;border-radius:9px;background:#5c1f2e;color:#ffd9df;font-size:13px;line-height:20px;vertical-align:1px}
+#lost[hidden]{display:none}
+.dday{position:absolute;right:12px;top:18px;min-width:112px;height:96px;padding:0 8px;border-radius:14px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dday div{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px;line-height:18px}
+#dday{font-size:33px;line-height:38px;color:#ffdc84}
+.strip{display:flex;padding:9px 0;flex:none}
+.strip>div+div{border-left:1px solid #34344a}
+#weather>div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.strip p{line-height:16px;color:#a9a9b6}
+.strip b{display:block;font-size:18px;line-height:22px;color:#fff;white-space:nowrap}
+.dust{flex:none!important;border:0!important;padding:0 11px 0 0;flex-direction:column;gap:1px!important;min-width:80px;color:var(--c)}
+#weather:has(.dust)>div:not(.dust){flex:auto}
+.dust p{color:inherit;font-weight:700;line-height:16px;white-space:nowrap}
+.strip i{font-style:normal;color:#8fc4ff;margin-left:5px}
+#mac>div{flex:1;padding:0 12px;min-width:0}
+#mac>div:last-child{flex:1.35}
+#mac b{line-height:24px}
+#mac .net{font-size:15px;display:flex;align-items:center;gap:3px}
+#mac .net svg+span{margin-right:5px}
+.bar{height:7px;border-radius:7px;background:#34344a;position:relative}
+.bar i{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px #1e1e2a}
+.bar div{height:100%;border-radius:7px;background:var(--c)}
+#mac .bar{height:3px}
+.ai{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.head,.row{display:flex;gap:12px;padding:0 14px}
+.head{padding:8px 14px 7px;font-weight:600;font-size:14px;color:#c3c3cc}
+.head h1{font:inherit;font-weight:700;color:#ededf3}
+.name{width:144px;flex:none}
+.head span,.meter{flex:1;min-width:0}
+#rows{flex:1;min-height:0;display:flex;flex-direction:column}
+.row{flex:1;align-items:center;border-top:1px solid #2e2e3f}
+.old .name,.old .num,.old .bar{opacity:.5}
+.row .name{display:flex;align-items:center;gap:9px}
+.name b{display:block;font-size:15px;line-height:20px;letter-spacing:-.3px}
+.name p{line-height:17px;color:#a9a9b6;white-space:nowrap}
+.ico{width:32px;height:32px;border-radius:9px;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none}
+.num{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:29px;line-height:32px;color:#fff}
+.num small{font-size:16px}
+.meter>p{margin-top:3px;color:#a9a9b6;white-space:nowrap}
+.num em{white-space:nowrap;font-style:normal;font-size:12px;line-height:16px;color:var(--t);background:var(--c);border-radius:8px;padding:0 6px}
+.low{--c:#ffd27a;--t:#2a1e00}
+.out{--c:#ff7a85;--t:#30060c}
+.low .num>span,.out .num>span{color:var(--c)}
+.fast .num em{color:#ededf3;background:#45455c}
+.late{font-size:19px}
+@media (max-width:430px){.meter>p{font-size:12px;letter-spacing:-.4px}.num em{font-size:11px;padding:0 5px}#mac .net{font-size:13px;gap:2px}}
+</style>
+</head>
+<body>
+<section class="hero">
+<svg class="scene" viewBox="0 0 434 132" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".55" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s3)"/></linearGradient><radialGradient id="sun"><stop offset="0" style="stop-color:var(--sun)" stop-opacity=".75"/><stop offset="1" style="stop-color:var(--sun)" stop-opacity="0"/></radialGradient></defs>
+<path d="M0 0h434v132H0z" fill="url(#sky)"/>
+<g class="sun"><circle cx="268" cy="76" r="62" fill="url(#sun)"/><circle cx="268" cy="76" r="12" style="fill:var(--sun)"/></g>
+<g class="clouds" fill="#fff"><path d="M268 58h34a7 7 0 0 0 0-14 11 11 0 0 0-20-3 8.500 8.500 0 0 0-14 17z" opacity=".85"/></g>
+<g class="stars" fill="#fff"><path d="M282 36a13 13 0 1 1-13-19 10.500 10.500 0 0 0 13 19z" fill="#ffe9b8"/><circle cx="240" cy="14" r="1.300"/><circle cx="298" cy="14" r="1.500"/><circle cx="236" cy="48" r="1.200"/><circle cx="300" cy="54" r="1.200"/><circle cx="352" cy="9" r="1.400"/><circle cx="404" cy="11" r="1.200"/><circle cx="428" cy="34" r="1.400"/><circle cx="160" cy="8" r="1.100"/><circle cx="52" cy="8" r="1.200"/><circle cx="10" cy="40" r="1.200"/></g>
+<path d="M0 74l60-14 70 16 80-10 60 12 84-16 80 14v56H0z" style="fill:var(--hill)"/><path d="M0 92h434v40H0z" style="fill:var(--land)"/><path d="M254 98h28M258 104h20M262 110h12" style="stroke:var(--glow)" stroke-width="2"/>
+<path d="M160 132l8-12 7 12 8-17 8 17 8-11 7 11 9-19 8 19 8-13 8 13 9-20 8 20 8-12 8 12 9-18 8 18 8-13 8 13 9-20 8 20 8-12 8 12 9-18 8 18 8-13 8 13 9-20 8 20 8-12 8 12 12-18 9 18 9-13 9 13z" style="fill:var(--tree)"/></svg>
+<div class="clock"><div id="time"></div><div><span id="date"></span><span id="lost" hidden>연결 끊김</span></div></div>
+<div class="dday"><div><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path id="h" d="M12 21S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6.500 4.700 4.700 0 0 1 21 8.500C21 14.500 12 21 12 21z" fill="#ff6fae"/></svg><span id="ddayname"></span><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#h"/></svg></div><b id="dday"></b></div>
+</section>
+<section class="card strip" id="weather" aria-label="날씨"></section>
+<section class="card ai">
+<div class="head"><h1 class="name">AI 사용량</h1><span>5시간</span><span>주간</span></div>
+<div id="rows"></div>
+</section>
+<section class="card strip" id="mac" aria-label="맥미니 상태"></section>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const svg = (size, body, label) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${body}</svg>`;
+
+const SERVICES = {
+  claude: ['Claude', '#f07a4b', '<g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14M7 7l10 10M17 7L7 17"/></g>'],
+  codex: ['Codex', '#6bb5f5', '<path d="M6 8l4 4-4 4M13 16.500h5" stroke="#14202e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  antigravity: ['Antigravity', '#a78bfa', '<path d="M12 6l6.500 11.500h-13z" stroke="#1d1433" stroke-width="2.6" fill="none" stroke-linejoin="round"/>'],
+};
+const cloud = '<path d="M7 17h10a4 4 0 0 0 .6-7.950A6 6 0 0 0 6.200 9.800 3.700 3.700 0 0 0 7 17z" fill="#dfe6f5"/>';
+const WEATHER = {
+  sun: ['맑음', '<circle cx="12" cy="12" r="5" fill="#ffc23d"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400" stroke="#ffc23d" stroke-width="1.800" stroke-linecap="round"/>'],
+  moon: ['맑은 밤', '<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z" fill="#ffe2a0"/>'],
+  partly: ['구름 조금', '<circle cx="17" cy="7.500" r="4.500" fill="#ffc23d"/>' + cloud],
+  cloud: ['흐림', cloud],
+  rain: ['비', cloud + '<path d="M8.500 19.500l-.8 2M12.500 19.500l-.8 2M16.500 19.500l-.8 2" stroke="#62b0ff" stroke-width="1.800" stroke-linecap="round"/>'],
+  snow: ['눈', cloud + '<path d="M8 20.500h.01M12 20.500h.01M16 20.500h.01" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>'],
+  storm: ['천둥번개', cloud + '<path d="M13 16l-3 4h3l-1.500 3" stroke="#ffc23d" stroke-width="1.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+};
+
+const eyes = '<path d="M8.800 9.600v.8M15.200 9.600v.8"/>', angry = '<path d="M7 8.200l3 1.600M17 8.200l-3 1.600M9 11v.3M15 11v.3"/>';
+// Colour and face for each step.
+const DUST = {
+  '최고': ['#7fa8ff', '<path d="M8.700 11.300L6.900 9.500a1.100 1.100 0 0 1 1.800-1.200 1.100 1.100 0 0 1 1.800 1.200zM15.300 11.300l-1.800-1.800a1.100 1.100 0 0 1 1.800-1.200 1.100 1.100 0 0 1 1.800 1.200z" fill="currentColor" stroke-width=".6"/><path d="M7.500 14h9a4.500 4 0 0 1-9 0z" fill="currentColor"/>'],
+  '좋음': ['#6bb5f5', '<path d="M7 10.500q1.600-2.400 3.200 0M13.800 10.500q1.600-2.400 3.200 0M7.500 14.200q4.500 4.300 9 0"/>'],
+  '양호': ['#4fc9d6', '<path d="M8.800 9.600v.8M13.600 10h3.200M7.800 14.300q4.200 3.600 8.400 0"/>'],
+  '보통': ['#6fd37a', eyes + '<path d="M8.300 14.800q3.700 1.900 7.400 0"/>'],
+  '나쁨': ['#ffb14a', eyes + '<path d="M8 16.400q4-3.600 8 0"/>'],
+  '상당히 나쁨': ['#ff8a55', angry + '<path d="M8 16.600q4-3.600 8 0"/>'],
+  '매우 나쁨': ['#ff6b74', angry + '<path d="M7.800 14.300h8.400v2.600H7.800zM10.600 14.300v2.600M13.400 14.300v2.600" stroke-width="1.200"/><path d="M5.300 5.300L4 1.600l4.200 1.600M18.700 5.300L20 1.600l-4.200 1.600"/>'],
+  '최악': ['#fff', '<circle cx="8.300" cy="9.800" r="2"/><circle cx="15.700" cy="9.800" r="2"/><circle cx="12" cy="15.600" r="2.900" fill="currentColor"/><path d="M4 13.500l5 1.700M20 13.500l-5 1.700"/>'],
+};
+const face = (g, size) => svg(size, `<g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.700"/>${DUST[g][1]}</g>`);
+
+let status = null, offset = 0, lastOk = Date.now();
+const now = () => Date.now() + offset;
+
+function put(id, html) { const el = $(id); if (el.innerHTML_ !== html) el.innerHTML = el.innerHTML_ = html; }
+
+function untilReset(iso) {
+  if (!iso) return '리셋 정보 없음';
+  const m = Math.floor((new Date(iso) - now()) / 60000);
+  if (m < -10) return '리셋 시각 지남';
+  if (m < 1) return '곧 리셋';
+  if (m < 60) return `${m}분 뒤 리셋`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}시간 ${m % 60}분 뒤 리셋`;
+  return `${Math.floor(h / 24)}일 ${h % 24}시간 뒤 리셋`;
+}
+
+function ago(at) {
+  if (!at) return '오래된 값';
+  const m = Math.max(1, Math.floor((now() - at) / 60000));
+  return `${m < 60 ? `${m}분` : m < 1440 ? `${Math.floor(m / 60)}시간` : `${Math.floor(m / 1440)}일`} 전 값`;
+}
+
+// age: set when the value is old; an old value gets no warning. weekly: draw the even-pace mark.
+function meter(l, age, weekly) {
+  if (!l) return `<div class="meter"><div class="num"><span>–</span></div><div class="bar"></div><p>정보 없음</p></div>`;
+  // What would be left if the week were used evenly.
+  const even = weekly && !age && l.resetsAt ? (new Date(l.resetsAt) - now()) / (7 * 864000) : 0;
+  const mark = even > 0 && even < 100 ? `<i style="left:${even.toFixed(1)}%"></i>` : '';
+  const [cls, tag] = age ? [] : l.left <= 10 ? ['out', '거의 없음'] : l.left <= 20 ? ['low', '적음'] : mark && l.left < even - 10 ? ['fast', '빠름'] : [];
+  return `<div class="meter ${cls ?? ''}"><div class="num"><span>${l.left}<small>%</small></span>${tag ? `<em>${tag}</em>` : ''}</div><div class="bar"><div style="width:${l.left}%"></div>${mark}</div><p>${age ?? untilReset(l.resetsAt)}</p></div>`;
+}
+
+function drawUsage() {
+  const rows = status?.usage?.data ?? Object.keys(SERVICES).map((kind) => ({ kind, sub: '불러오는 중' }));
+  const old = status?.usage && now() - status.usage.readAt > 10 * 60000;
+  put('rows', rows.map((r) => {
+    const [name, color, icon] = SERVICES[r.kind];
+    const age = old || r.stale ? ago(r.fetchedAt) : null;
+    return `<div class="row${age ? ' old' : ''}" style="--c:${color}"><div class="name"><div class="ico">${svg(23, icon)}</div><div><b>${name}</b><p>${esc(r.sub)}</p></div></div>${meter(r.session, age)}${meter(r.weekly, age, true)}</div>`;
+  }).join(''));
+}
+
+function drawWeather() {
+  // Older than 3 hours is no longer "now".
+  const w = status?.weather && now() - status.weather.readAt < 3 * 3600000 ? status.weather.data : null;
+  const cell = (label, d, temps) => {
+    const [alt, body] = WEATHER[d?.icon] ?? ['날씨 정보 없음', cloud];
+    return `<div>${svg(26, body, alt)}<div><p>${label}</p><b>${d ? temps : '–'}</b></div></div>`;
+  };
+  const range = (d) => d && `${d.max}°<i>${d.min}°</i>`;
+  const d = status?.dust && now() - status.dust.readAt < 3 * 3600000 ? status.dust.data : null;
+  // Only the worse of the two.
+  const step = (v) => (v ? Object.keys(DUST).indexOf(v.grade) : -1);
+  const v = step(d?.pm10) > step(d?.pm25) ? d.pm10 : d?.pm25;
+  // Hidden until the AirKorea key is set.
+  const dust = status?.dust ? `<div class="dust" style="--c:${v ? DUST[v.grade][0] : '#a9a9b6'}">${v ? face(v.grade, 24) : '–'}<p>${v ? v.grade : '미세먼지'}</p></div>` : '';
+  put('weather', cell('지금', w?.now, `${w?.now.temp}°`) + dust + cell('오늘', w?.today, range(w?.today)) + cell('내일', w?.tomorrow, range(w?.tomorrow)));
+}
+
+// KB/s below 1000, MB/s above.
+const speed = (kb) => (kb >= 999.5 ? `${(kb / 1000).toFixed(kb < 9950 ? 1 : 0)}M` : kb >= 100 ? `${Math.round(kb)}` : kb.toFixed(1));
+
+function drawMac() {
+  const m = status?.mac && now() - status.mac.readAt < 60000 ? status.mac.data : null;
+  const cell = (label, v, color) => `<div><p>${label}</p><b>${m ? `${v}%` : '–'}</b><div class="bar" style="--c:${color}"><div style="width:${m ? v : 0}%"></div></div></div>`;
+  const arrow = (d) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  put('mac', cell('CPU', m?.cpu, '#43dba6') + cell('메모리', m?.memory, '#a78bfa') + cell('저장 공간', m?.disk, '#ffb14a') +
+    `<div><p>네트워크 KB/s</p><b class="net">${m ? `${arrow('M6 2v8M2.500 6.500L6 10l3.500-3.500')}<span>${speed(m.down)}</span>${arrow('M6 10V2M2.500 5.500L6 2l3.500 3.500')}<span>${speed(m.up)}</span>` : '–'}</b></div>`);
+}
+
+const fmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function drawClock() {
+  const p = Object.fromEntries(fmt.formatToParts(new Date(now())).map((x) => [x.type, x.value]));
+  put('time', `${p.hour}:${p.minute}`);
+  put('date', `${p.month}월 ${p.day}일 ${p.weekday}`);
+  if (status) {
+    const days = Math.round((Date.parse(status.dday.date) - Date.UTC(p.year, p.month - 1, p.day)) / 86400000);
+    put('ddayname', esc(status.dday.label));
+    put('dday', days > 0 ? `D-${days}` : days ? `<span class="late">예정일 +${-days}일</span>` : 'D-DAY');
+  }
+  const linked = Date.now() - lastOk < 30000;
+  if ($('lost').hidden !== linked) $('lost').hidden = linked;
+}
+
+function drawScene() {
+  const c = `hero ${status?.scene ?? ''}`, el = document.querySelector('.hero');
+  if (el.className !== c) el.className = c;
+}
+
+function draw() { drawScene(); drawClock(); drawUsage(); drawWeather(); drawMac(); }
+
+async function load() {
+  try {
+    const r = await fetch('/api/status', { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error(r.status);
+    status = await r.json();
+    offset = status.now - Date.now();
+    lastOk = Date.now();
+  } catch (e) { console.warn('status', e.message); }
+  draw();
+  setTimeout(load, 5000);
+}
+draw();
+load();
+setInterval(drawClock, 1000);
+</script>
+</body>
+</html>
