@@ -10,7 +10,7 @@ AI 사용량의 숫자는 **남은 양**이에요. 사진의 날씨와 D-day는 
 
 macOS, Node.js 20 이상, [OpenUsage](https://github.com/robinebers/openusage) 앱이 필요해요. 따로 설치할 패키지는 없어요.
 
-1. 지역과 D-day를 설정해요. 만들지 않으면 예시 값으로 실행돼요.
+1. 지역과 D-day를 설정해요. 설정 파일을 만들지 않으면 예시 값으로 실행돼요.
 
    ```sh
    mkdir -p ~/.config/mini-deck
