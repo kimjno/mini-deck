@@ -28,6 +28,7 @@ b{font-weight:700}
 .day .sun{transform:translateY(-48px)}
 .clock{position:absolute;left:20px;top:10px}
 #time{font-weight:700;font-size:72px;line-height:78px;letter-spacing:-1px}
+#date b{margin-right:9px;color:#ffdc84}
 #date{font-weight:600;font-size:18px;line-height:24px}
 #lost{display:inline-block;margin-left:8px;padding:0 8px;border-radius:9px;background:#5c1f2e;color:#ffd9df;font-size:13px;line-height:20px;vertical-align:1px}
 #lost[hidden]{display:none}
@@ -201,11 +202,11 @@ function drawMac() {
     `<div><p>네트워크 KB/s</p><b class="net">${m ? `${arrow('M6 2v8M2.500 6.500L6 10l3.500-3.500')}<span>${speed(m.down)}</span>${arrow('M6 10V2M2.500 5.500L6 2l3.500 3.500')}<span>${speed(m.up)}</span>` : '–'}</b></div>`);
 }
 
-const fmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const fmt = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' });
 function drawClock() {
   const p = Object.fromEntries(fmt.formatToParts(new Date(now())).map((x) => [x.type, x.value]));
   put('time', `${p.hour}:${p.minute}`);
-  put('date', `${p.month}월 ${p.day}일 ${p.weekday}`);
+  put('date', `<b>${p.dayPeriod}</b>${p.month}월 ${p.day}일 ${p.weekday}`);
   if (status) {
     const days = Math.round((Date.parse(status.dday.date) - Date.UTC(p.year, p.month - 1, p.day)) / 86400000);
     put('ddayname', esc(status.dday.label));

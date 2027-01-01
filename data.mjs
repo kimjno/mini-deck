@@ -16,7 +16,9 @@ const limit = (r) =>
 
 // Only named fields are copied: account ids and displayName can hold an email address.
 export function usageRows(json) {
-  const accounts = Object.entries(json?.providers ?? {}).map(([id, a]) => ({ kind: id.split('@')[0], ...a }));
+  // Another format may mean other numbers: failing keeps the last rows, and the screen dims them.
+  if (json?.schema !== 'openusage.limits.v2') throw new Error(`unknown OpenUsage format: ${json?.schema}`);
+  const accounts = Object.entries(json.providers ?? {}).map(([id, a]) => ({ kind: id.split('@')[0], ...a }));
   const rows = [];
   for (const [kind, groups] of Object.entries(KINDS)) {
     const mine = accounts

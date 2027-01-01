@@ -16,14 +16,19 @@ test('usage rows: order, both Codex accounts, no account names', () => {
     ['antigravity', '기타 모델', 100, 100],
   ]);
   assert.ok(!JSON.stringify(rows).includes('@'));
-  const dated = usageRows({ providers: { claude: { fetchedAt: '2026-12-31T08:00:00Z' }, 'codex@x': {} } });
+  const dated = usageRows({ schema: 'openusage.limits.v2', providers: { claude: { fetchedAt: '2026-12-31T08:00:00Z' }, 'codex@x': {} } });
   assert.deepEqual(dated.slice(0, 2).map((r) => r.fetchedAt), [Date.UTC(2026, 11, 31, 8), null]);
 });
 
 test('usage rows: a missing service still has a row, a missing limit is not 0%', () => {
-  const rows = usageRows({ providers: { claude: { plan: 'Max', resources: {} } } });
+  const rows = usageRows({ schema: 'openusage.limits.v2', providers: { claude: { plan: 'Max', resources: {} } } });
   assert.deepEqual(rows.map((r) => r.kind), ['claude', 'codex', 'antigravity']);
   assert.equal(rows[0].session, null);
+});
+
+test('usage rows: an unknown OpenUsage format is refused', () => {
+  assert.throws(() => usageRows({ ...fixture, schema: 'openusage.limits.v3' }), /unknown OpenUsage format/);
+  assert.throws(() => usageRows({ providers: fixture.providers }));
 });
 
 test('memory used from vm_stat', () => {
