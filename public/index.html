@@ -60,6 +60,7 @@ b{font-weight:700}
 .name{width:144px;flex:none}
 .head span,.meter{flex:1;min-width:0}
 #rows{flex:1;min-height:0;display:flex;flex-direction:column}
+.none{margin:auto}
 .row{flex:1;align-items:center;border-top:1px solid #2e2e3f}
 .old .name,.old .num,.old .bar{opacity:.5}
 .row .name{display:flex;align-items:center;gap:9px}
@@ -171,7 +172,7 @@ function drawUsage() {
     const [name, color, icon] = SERVICES[r.kind];
     const age = old || r.stale ? ago(r.fetchedAt) : null;
     return `<div class="row${age ? ' old' : ''}" style="--c:${color}"><div class="name"><div class="ico">${svg(23, icon)}</div><div><b>${name}</b><p>${esc(r.sub)}</p></div></div>${meter(r.session, age)}${meter(r.weekly, age, true)}</div>`;
-  }).join(''));
+  }).join('') || '<p class="none mut">연결된 계정이 없어요</p>');
 }
 
 function drawWeather() {

@@ -20,10 +20,10 @@ test('usage rows: order, both Codex accounts, no account names', () => {
   assert.deepEqual(dated.slice(0, 2).map((r) => r.fetchedAt), [Date.UTC(2026, 11, 31, 8), null]);
 });
 
-test('usage rows: a missing service still has a row, a missing limit is not 0%', () => {
-  const rows = usageRows({ schema: 'openusage.limits.v2', providers: { claude: { plan: 'Max', resources: {} } } });
-  assert.deepEqual(rows.map((r) => r.kind), ['claude', 'codex', 'antigravity']);
-  assert.equal(rows[0].session, null);
+test('usage rows: no account means no row, a missing limit is not 0%', () => {
+  const rows = usageRows({ schema: 'openusage.limits.v2', providers: { claude: { plan: 'Max', stale: true, resources: {} } } });
+  assert.deepEqual(rows.map((r) => [r.kind, r.session, r.stale]), [['claude', null, true]]);
+  assert.deepEqual(usageRows({ schema: 'openusage.limits.v2', providers: {} }), []);
 });
 
 test('usage rows: an unknown OpenUsage format is refused', () => {

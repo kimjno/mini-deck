@@ -24,7 +24,6 @@ export function usageRows(json) {
     const mine = accounts
       .filter((a) => a.kind === kind)
       .sort((a, b) => String(a.plan ?? '').localeCompare(String(b.plan ?? '')));
-    if (!mine.length) rows.push({ kind, sub: '사용량 정보 없음', session: null, weekly: null, stale: true });
     for (const a of mine)
       for (const g of groups) {
         const fable = kind === 'claude' ? limit(a.resources?.fable) : null;
