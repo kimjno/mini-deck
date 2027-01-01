@@ -161,7 +161,7 @@ function meter(l, age, weekly) {
   // What would be left if the week were used evenly.
   const even = weekly && !age && l.resetsAt ? (new Date(l.resetsAt) - now()) / (7 * 864000) : 0;
   const mark = even > 0 && even < 100 ? `<i style="left:${even.toFixed(1)}%"></i>` : '';
-  const [cls, tag] = age ? [] : l.left <= 10 ? ['out', '거의 없음'] : l.left <= 20 ? ['low', '적음'] : mark && l.left < even - 10 ? ['fast', '빠름'] : [];
+  const [cls, tag] = age ? [] : l.left === 0 ? ['out', '없음'] : l.left <= 10 ? ['out', '거의 없음'] : l.left <= 20 ? ['low', '적음'] : mark && l.left < even - 10 ? ['fast', '빠름'] : [];
   return `<div class="meter ${cls ?? ''}"><div class="num"><span>${l.left}<small>%</small></span>${tag ? `<em>${tag}</em>` : ''}</div><div class="bar"><div style="width:${l.left}%"></div>${mark}</div><p>${age ?? untilReset(l.resetsAt)}</p></div>`;
 }
 

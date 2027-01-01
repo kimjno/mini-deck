@@ -9,9 +9,10 @@ const KINDS = {
   ],
 };
 
+// 0 only when nothing is left: a remainder under 1% shows as 1.
 const limit = (r) =>
   typeof r?.remaining === 'number'
-    ? { left: Math.max(0, Math.min(100, Math.round((r.remaining / (r.limit || 100)) * 100))), resetsAt: r.resetsAt ?? null }
+    ? { left: Math.max(r.remaining > 0 ? 1 : 0, Math.min(100, Math.round((r.remaining / (r.limit || 100)) * 100))), resetsAt: r.resetsAt ?? null }
     : null;
 
 // Only named fields are copied: account ids and displayName can hold an email address.

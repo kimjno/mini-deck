@@ -26,6 +26,11 @@ test('usage rows: no account means no row, a missing limit is not 0%', () => {
   assert.deepEqual(usageRows({ schema: 'openusage.limits.v2', providers: {} }), []);
 });
 
+test('usage rows: 0% means nothing is left', () => {
+  const left = (remaining) => usageRows({ schema: 'openusage.limits.v2', providers: { claude: { resources: { session: { remaining, limit: 100 } } } } })[0].session.left;
+  assert.deepEqual([-1, 0, 0.4, 1.4, 10].map(left), [0, 0, 1, 1, 10]);
+});
+
 test('usage rows: an unknown OpenUsage format is refused', () => {
   assert.throws(() => usageRows({ ...fixture, schema: 'openusage.limits.v3' }), /unknown OpenUsage format/);
   assert.throws(() => usageRows({ providers: fixture.providers }));
