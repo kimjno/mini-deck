@@ -166,4 +166,4 @@ http.createServer(async (req, res) => {
 poll('usage', readUsage, 60_000, 15_000);
 poll('mac', readMac, 5_000);
 poll('weather', readWeather, 15 * 60_000, 60_000);
-poll('dust', readDust, 10 * 60_000, 60_000);
+poll('dust', readDust, 15 * 60_000, 60_000);
